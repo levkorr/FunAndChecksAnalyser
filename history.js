@@ -1,6 +1,7 @@
 "use strict";
 
 const day = 86_400_000;
+const maxPoints = 106;
 const fullDate = new Intl.DateTimeFormat("ru-RU", { dateStyle: "medium", timeZone: "Europe/Moscow" });
 const shortDate = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "short", timeZone: "Europe/Moscow" });
 const number = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 });
@@ -65,13 +66,7 @@ function drawChart(canvas, samples) {
   ctx.scale(ratio, ratio);
 
   const plot = { left: 45, right: width - 18, top: 16, bottom: height - 30 };
-  const scores = samples.map(sample => sample.points);
-  const minimum = Math.min(...scores);
-  const maximum = Math.max(...scores);
-  const low = Math.floor(minimum);
-  const step = Math.max(1, Math.ceil((maximum - low) / 3));
-  const high = low + 3 * step;
-  const y = points => plot.bottom - (points - low) * (plot.bottom - plot.top) / (high - low);
+  const y = points => plot.bottom - points * (plot.bottom - plot.top) / maxPoints;
   const first = Date.parse(samples[0].date);
   const last = Date.parse(samples.at(-1).date);
   const x = date => first === last ? (plot.left + plot.right) / 2
@@ -83,8 +78,7 @@ function drawChart(canvas, samples) {
   ctx.textAlign = "right";
   ctx.strokeStyle = "#555";
   ctx.setLineDash([3, 4]);
-  for (let line = 0; line <= 3; line++) {
-    const value = low + step * line;
+  for (const value of [0, 25, 50, 75, maxPoints]) {
     const position = y(value);
     ctx.fillText(number.format(value), plot.left - 8, position);
     ctx.beginPath();
@@ -194,7 +188,7 @@ async function showHistory() {
       : "За выбранный период нет баллов для графика.";
     canvas.hidden = samples.length === 0;
     if (samples.length) {
-      canvas.setAttribute("aria-label", "Баллы по датам. " + samples.map(sample =>
+      canvas.setAttribute("aria-label", `Баллы по датам, шкала от 0 до ${maxPoints}. ` + samples.map(sample =>
         `${dateLabel(sample.date)} — ${number.format(sample.points)}`).join(", "));
       drawChart(canvas, samples);
     }
