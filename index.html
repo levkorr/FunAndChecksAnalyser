@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>История результатов FunAndChecks</title>
+<style>
+  :root { color-scheme: light; font: 16px/1.55 system-ui, sans-serif; background: #f6f7f2; color: #18291f; }
+  body { margin: 0; }
+  main { max-width: 970px; margin: auto; padding: clamp(24px, 6vw, 72px) 20px; }
+  h1 { font-size: clamp(2rem, 6vw, 3.5rem); letter-spacing: -.06em; line-height: 1.07; margin: 0 0 12px; }
+  p { color: #42574b; }
+  .panel { background: white; border: 1px solid #dce5dc; border-radius: 16px; padding: clamp(16px, 3vw, 28px); margin-top: 24px; }
+  .controls, .versions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; }
+  label { display: grid; gap: 6px; }
+  select { font: inherit; padding: 10px; border: 1px solid #899d8e; border-radius: 8px; background: white; color: inherit; }
+  details { border-top: 1px solid #dce5dc; padding: 12px 0; }
+  summary { cursor: pointer; overflow-wrap: anywhere; }
+  pre { margin: 0; padding: 12px; background: #f1f5ef; border-radius: 8px; overflow-wrap: anywhere; white-space: pre-wrap; }
+  h3 { margin-bottom: 6px; }
+  [hidden] { display: none; }
+</style>
+<main>
+  <h1>История результатов</h1>
+  <p>FunAndChecks · Предмет № 1</p>
+  <section class="panel" id="comparison" hidden>
+    <div class="controls">
+      <label>Исходный снимок <select id="before"></select></label>
+      <label>Снимок для сравнения <select id="after"></select></label>
+    </div>
+    <p id="summary" role="status"></p>
+    <div id="changes"></div>
+  </section>
+  <p id="status" role="status">Загружаю историю…</p>
+</main>
+<script src="history.js" defer></script>
+</html>
