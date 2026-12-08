@@ -68,9 +68,9 @@ function drawChart(canvas, samples) {
   const scores = samples.map(sample => sample.points);
   const minimum = Math.min(...scores);
   const maximum = Math.max(...scores);
-  const step = Math.max(1, Math.ceil((maximum - minimum) / 3));
-  const low = Math.max(0, Math.floor(minimum - step / 2));
-  const high = Math.max(maximum + step / 2, low + 2 * step);
+  const low = Math.floor(minimum);
+  const step = Math.max(1, Math.ceil((maximum - low) / 3));
+  const high = low + 3 * step;
   const y = points => plot.bottom - (points - low) * (plot.bottom - plot.top) / (high - low);
   const first = Date.parse(samples[0].date);
   const last = Date.parse(samples.at(-1).date);
@@ -84,7 +84,7 @@ function drawChart(canvas, samples) {
   ctx.strokeStyle = "#555";
   ctx.setLineDash([3, 4]);
   for (let line = 0; line <= 3; line++) {
-    const value = low + (high - low) * line / 3;
+    const value = low + step * line;
     const position = y(value);
     ctx.fillText(number.format(value), plot.left - 8, position);
     ctx.beginPath();
@@ -159,10 +159,31 @@ async function showHistory() {
 
   function showStudent(entry, start, end) {
     selectedKey = entry?.key;
-    for (const row of table.rows) row.setAttribute("aria-current", String(Boolean(entry) && row.dataset.key === entry.key));
+    for (const row of table.rows) {
+      const selected = Boolean(entry) && row.dataset.key === entry.key;
+      row.setAttribute("aria-current", String(selected));
+      row.querySelector("button")?.setAttribute("aria-pressed", String(selected));
+    }
+    get("student-panel").hidden = !entry;
+    if (!entry) {
+      samples = [];
+      return;
+    }
     const student = entry?.current ?? entry?.previous;
     const name = student?.fullName ?? student?.name ?? "";
-    get("selected-name").textContent = name;
+    get("selected-name").textContent = name || "Результаты студента";
+    const snapshotDate = entry.current ? end : start;
+    const score = Number.isFinite(student.totalPoints) ? number.format(student.totalPoints) + " баллов" : "";
+    get("student-summary").textContent = [student.groupName, score, dateLabel(snapshotDate)].filter(Boolean).join(" · ");
+    const tasks = new Map((history[snapshotDate].taskHeaders ?? []).map(task => [String(task.taskId), task.taskName]));
+    const results = Object.entries(student.results ?? {});
+    get("results-empty").hidden = results.length !== 0;
+    get("results-list").replaceChildren(...results.map(([id, result]) => {
+      const item = element("li", "");
+      item.append(element("span", tasks.get(id) || `Задание № ${id}`),
+        element("strong", result?.displayValue ?? empty));
+      return item;
+    }));
     samples = dates.filter(date => date >= start && date <= end)
       .map(date => ({ date, points: byDate.get(date).get(selectedKey)?.totalPoints }))
       .filter(sample => Number.isFinite(sample.points));
@@ -219,7 +240,13 @@ async function showHistory() {
       row.dataset.key = entry.key;
       const name = element("button", record.fullName ?? record.name ?? "Без имени", "student");
       name.type = "button";
-      name.addEventListener("click", () => showStudent(entry, start, end));
+      name.setAttribute("aria-controls", "student-panel");
+      row.addEventListener("click", () => {
+        showStudent(entry, start, end);
+        get("student-results").open = true;
+        get("selected-name").focus({ preventScroll: true });
+        get("student-panel").scrollIntoView({ block: "start" });
+      });
       const identity = element("td", "");
       identity.append(name, element("small", record.groupName || empty));
       const points = Number.isFinite(entry.current?.totalPoints) ? number.format(entry.current.totalPoints) : empty;

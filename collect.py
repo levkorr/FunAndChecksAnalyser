@@ -47,8 +47,12 @@ def main():
         print(f"Snapshot for {date} already exists")
         return
     source = args.results_file or f"{args.base_url.rstrip('/')}/api/results/subjects/1"
-    rows = result_rows(read_json(source))
-    history[date] = {"collectedAt": now.isoformat(timespec="seconds"), "rows": rows}
+    payload = read_json(source)
+    rows = result_rows(payload)
+    snapshot = {"collectedAt": now.isoformat(timespec="seconds"), "rows": rows}
+    if isinstance(payload, dict) and isinstance(payload.get("taskHeaders"), list):
+        snapshot["taskHeaders"] = payload["taskHeaders"]
+    history[date] = snapshot
     temporary = args.history.with_suffix(".tmp")
     temporary.write_text(json.dumps(history, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
     temporary.replace(args.history)

@@ -41,11 +41,18 @@
   th:nth-child(3) { width: 28.5%; }
   td { border-top: 1px solid #464646; }
   tr[aria-current="true"] { background: #3c3c3c; }
-  tbody tr:hover { background: #404040; }
+  #students tr[data-key] { cursor: pointer; }
+  #students tr[data-key]:hover { background: #404040; }
   .student { font-weight: 700; border: 0; padding: 0; background: none; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
   .student:hover { text-decoration: underline; }
   td small { display: block; }
-  .plot { margin-top: 22px; }
+  .student-panel { margin-top: 26px; padding: clamp(14px, 3vw, 22px); background: #242424; border: 1px solid #545454; border-radius: 14px; }
+  .student-panel h2 { font-size: 18px; }
+  .results-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 1px 18px; max-height: 220px; overflow: auto; margin: 12px 0 0; padding: 0 8px 0 0; list-style: none; }
+  .results-list:empty { display: none; }
+  .results-list li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid #454545; overflow-wrap: anywhere; }
+  .results-list strong { flex: none; }
+  .plot { margin-top: 22px; padding-top: 18px; border-top: 1px solid #545454; }
   canvas { display: block; width: 100%; height: clamp(210px, 46vw, 350px); margin-top: 8px; }
   .chart-empty { padding: 32px 0; }
   .details { margin-top: 18px; }
@@ -98,15 +105,23 @@
         <tbody id="students"></tbody>
       </table>
     </div>
-    <section class="plot" aria-labelledby="plot-title">
-      <h2 id="plot-title">Динамика баллов студента</h2>
-      <p class="muted" id="selected-name"></p>
-      <p class="chart-empty muted" id="chart-message" hidden></p>
-      <canvas id="chart" role="img" aria-label="График баллов по датам"></canvas>
-      <details class="details" id="details" hidden>
-        <summary>Изменения в записи</summary>
-        <div class="versions" id="versions"></div>
+    <section class="student-panel" id="student-panel" aria-labelledby="selected-name" hidden>
+      <h2 id="selected-name" tabindex="-1"></h2>
+      <p class="muted" id="student-summary"></p>
+      <details id="student-results" class="details" open>
+        <summary>Результаты по заданиям</summary>
+        <p id="results-empty" class="muted" hidden>В этом снимке нет результатов по заданиям.</p>
+        <ul id="results-list" class="results-list" tabindex="0" aria-label="Результаты по заданиям"></ul>
       </details>
+      <section class="plot" aria-labelledby="plot-title">
+        <h3 id="plot-title">Динамика баллов студента</h3>
+        <p class="chart-empty muted" id="chart-message" hidden></p>
+        <canvas id="chart" role="img" aria-label="График баллов по датам"></canvas>
+        <details class="details" id="details" hidden>
+          <summary>Изменения в записи</summary>
+          <div class="versions" id="versions"></div>
+        </details>
+      </section>
     </section>
   </div>
 </main>
