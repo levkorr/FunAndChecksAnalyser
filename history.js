@@ -1,10 +1,11 @@
 "use strict";
 
 function compareRows(before, after) {
-  const id = row => (
-    typeof row.id === "number" || (typeof row.id === "string" && row.id)
-      ? String(row.id) : null
-  );
+  const id = row => {
+    const value = row.studentId ?? row.id;
+    return typeof value === "number" || (typeof value === "string" && value)
+      ? String(value) : null;
+  };
   const counts = rows => {
     const totals = new Map();
     for (const row of rows) totals.set(id(row), (totals.get(id(row)) ?? 0) + 1);
@@ -38,6 +39,17 @@ function element(tag, content) {
   const node = document.createElement(tag);
   node.textContent = content;
   return node;
+}
+
+function changedFields(prior, next) {
+  const keys = new Set([...Object.keys(prior), ...Object.keys(next)]);
+  for (const field of keys) {
+    if (JSON.stringify(prior[field]) === JSON.stringify(next[field])) {
+      keys.delete(field);
+    }
+  }
+  const select = row => Object.fromEntries([...keys].map(field => [field, row[field] ?? null]));
+  return [select(prior), select(next)];
 }
 
 async function showHistory() {
@@ -82,13 +94,14 @@ async function showHistory() {
       changes.append(element("h2", title));
       for (const [prior, next] of pairs) {
         const row = next ?? prior;
-        const label = [row.fullName ?? row.name, row.id != null ? `№ ${row.id}` : null]
+        const label = [row.fullName ?? row.name, row.groupName, Number.isFinite(row.totalPoints) ? `${row.totalPoints} баллов` : null]
           .filter(value => typeof value === "string" && value).join(" · ");
         const details = element("details", "");
         details.append(element("summary", label || `Запись ${changes.children.length}`));
         const versions = element("div", "");
         versions.className = "versions";
-        for (const [caption, version] of [["Было", prior], [prior ? "Стало" : "Данные", next]]) {
+        const [oldValues, newValues] = prior && next ? changedFields(prior, next) : [prior, next];
+        for (const [caption, version] of [["Было", oldValues], [prior ? "Стало" : "Данные", newValues]]) {
           if (!version) continue;
           const column = element("div", "");
           column.append(element("h3", caption), element("pre", JSON.stringify(version, null, 2)));

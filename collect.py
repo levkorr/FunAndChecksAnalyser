@@ -18,7 +18,7 @@ def read_json(source):
 
 def result_rows(payload):
     while isinstance(payload, dict):
-        keys = [key for key in ("results", "data", "items", "content", "rows")
+        keys = [key for key in ("userResults", "results", "data", "items", "content", "rows")
                 if isinstance(payload.get(key), (dict, list))]
         if len(keys) != 1:
             break
@@ -50,7 +50,7 @@ def main():
     rows = result_rows(read_json(source))
     history[date] = {"collectedAt": now.isoformat(timespec="seconds"), "rows": rows}
     temporary = args.history.with_suffix(".tmp")
-    temporary.write_text(json.dumps(history, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+    temporary.write_text(json.dumps(history, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
     temporary.replace(args.history)
     print(f"Saved {len(rows)} results for {date}")
 
