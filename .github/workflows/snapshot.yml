@@ -31,7 +31,20 @@ jobs:
         if: vars.PUBLISH_PAGES == 'true'
         run: |
           mkdir public
-          cp index.html history.js history.json public/
+          cp history.js history.json public/
+          # Ship the HTML and its matching script together, even when browsers cache the page.
+          python3 - <<'PY'
+          from pathlib import Path
+
+          html = Path("index.html").read_text(encoding="utf-8")
+          script = Path("history.js").read_text(encoding="utf-8")
+          tag = '<script src="history.js" defer></script>'
+          if html.count(tag) != 1 or "</script" in script.lower():
+              raise ValueError("Expected one script tag and safe inline JavaScript")
+          Path("public/index.html").write_text(
+              html.replace(tag, f"<script>\n{script}\n</script>"), encoding="utf-8"
+          )
+          PY
       - uses: actions/upload-pages-artifact@v3
         if: vars.PUBLISH_PAGES == 'true'
         with:
