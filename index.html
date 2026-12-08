@@ -1,36 +1,115 @@
 <!doctype html>
 <html lang="ru">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>История результатов FunAndChecks</title>
+<meta name="color-scheme" content="dark">
+<title>FunAndChecks Tracker</title>
 <style>
-  :root { color-scheme: light; font: 16px/1.55 system-ui, sans-serif; background: #f6f7f2; color: #18291f; }
+  :root { font: 14px/1.45 system-ui, sans-serif; background: #181818; color: #f6f6f6; }
+  * { box-sizing: border-box; }
   body { margin: 0; }
-  main { max-width: 970px; margin: auto; padding: clamp(24px, 6vw, 72px) 20px; }
-  h1 { font-size: clamp(2rem, 6vw, 3.5rem); letter-spacing: -.06em; line-height: 1.07; margin: 0 0 12px; }
-  p { color: #42574b; }
-  .panel { background: white; border: 1px solid #dce5dc; border-radius: 16px; padding: clamp(16px, 3vw, 28px); margin-top: 24px; }
-  .controls, .versions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; }
-  label { display: grid; gap: 6px; }
-  select { font: inherit; padding: 10px; border: 1px solid #899d8e; border-radius: 8px; background: white; color: inherit; }
-  details { border-top: 1px solid #dce5dc; padding: 12px 0; }
-  summary { cursor: pointer; overflow-wrap: anywhere; }
-  pre { margin: 0; padding: 12px; background: #f1f5ef; border-radius: 8px; overflow-wrap: anywhere; white-space: pre-wrap; }
-  h3 { margin-bottom: 6px; }
-  [hidden] { display: none; }
+  main { max-width: 1040px; margin: 0 auto; padding: 16px 17px 28px; background: #333; border: 1px solid #454545; border-radius: 18px; }
+  h1 { display: flex; align-items: center; gap: 9px; font-size: 25px; margin: 0 0 10px; }
+  h1 svg { width: 22px; height: 22px; flex: none; }
+  h2 { font-size: 15px; margin: 0 0 6px; }
+  p { margin: 0; }
+  .muted, small { color: #b8b8b8; }
+  .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; margin: 14px 0 16px; }
+  .metric { min-width: 0; background: #151515; border-radius: 14px; padding: 12px 14px; }
+  .metric output { display: block; font-size: 38px; font-weight: 700; line-height: 1.25; margin-top: 9px; }
+  .positive { color: #24d36b; }
+  .negative { color: #ff7777; }
+  .periods { display: flex; gap: 4px; flex-wrap: wrap; }
+  button, input, select { font: inherit; color: inherit; }
+  .periods button { border: 2px solid transparent; border-radius: 99px; padding: 5px 15px; background: transparent; font-weight: 700; color: #b8b8b8; cursor: pointer; }
+  .periods button[aria-pressed="true"] { border-color: #fff; color: #fff; background: #292929; }
+  :focus-visible { outline: 2px solid #9ac5ff; outline-offset: 2px; }
+  .dates { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+  [hidden] { display: none !important; }
+  .filters { display: grid; gap: 13px; margin: 14px 0; }
+  input, select { width: 100%; min-height: 44px; background: #333; border: 1px solid #626262; border-radius: 99px; padding: 0 19px; }
+  input::placeholder { color: #b8b8b8; }
+  select { appearance: auto; }
+  .date-note { margin: 0 0 5px; font-size: 12px; }
+  .table-wrap { overflow: auto; max-height: 376px; scrollbar-color: #686868 #333; }
+  table { width: 100%; min-width: 310px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 9px 7px 9px 0; text-align: left; vertical-align: top; }
+  th { position: sticky; top: 0; z-index: 1; background: #333; font-weight: 500; box-shadow: 0 1px #484848; }
+  th:first-child { width: 30.5%; }
+  th:nth-child(2) { width: 22.5%; }
+  th:nth-child(3) { width: 28.5%; }
+  td { border-top: 1px solid #464646; }
+  tr[aria-current="true"] { background: #3c3c3c; }
+  tbody tr:hover { background: #404040; }
+  .student { font-weight: 700; border: 0; padding: 0; background: none; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+  .student:hover { text-decoration: underline; }
+  td small { display: block; }
+  .plot { margin-top: 22px; }
+  canvas { display: block; width: 100%; height: clamp(210px, 46vw, 350px); margin-top: 8px; }
+  .chart-empty { padding: 32px 0; }
+  .details { margin-top: 18px; }
+  summary { cursor: pointer; }
+  .versions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; margin-top: 8px; }
+  pre { margin: 0; padding: 12px; background: #252525; border-radius: 8px; overflow-wrap: anywhere; white-space: pre-wrap; }
+  @media (max-width: 480px) {
+    main { padding-inline: 12px; }
+    h1 { font-size: 21px; }
+    .metric output { font-size: 29px; }
+    th, td { font-size: 12px; }
+  }
 </style>
+</head>
+<body>
 <main>
-  <h1>История результатов</h1>
-  <p>FunAndChecks · Предмет № 1</p>
-  <section class="panel" id="comparison" hidden>
-    <div class="controls">
-      <label>Исходный снимок <select id="before"></select></label>
-      <label>Снимок для сравнения <select id="after"></select></label>
-    </div>
-    <p id="summary" role="status"></p>
-    <div id="changes"></div>
-  </section>
+  <header>
+    <h1>
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><!-- Bootstrap Icons: graph-up-arrow (MIT) -->
+        <path fill-rule="evenodd" d="M0 0h1v15h15v1H0zm10 3.5a.5.5 0 0 1 .5-.5H15a.5.5 0 0 1 .5.5V8a.5.5 0 0 1-1 0V4.707l-4.646 4.647a.5.5 0 0 1-.708 0L7 7.207l-3.646 3.647a.5.5 0 0 1-.708-.708l4-4a.5.5 0 0 1 .708 0L9.5 8.293 13.793 4H10.5a.5.5 0 0 1-.5-.5"/>
+      </svg>
+      FunAndChecks Tracker
+    </h1>
+    <p class="muted" id="subject">Дискретная математика</p>
+  </header>
   <p id="status" role="status">Загружаю историю…</p>
+  <div id="dashboard" hidden>
+    <section class="metrics" aria-label="Сводка по студентам в выборке">
+      <div class="metric"><span class="muted">Новые баллы</span><output class="positive" id="points">—</output></div>
+      <div class="metric"><span class="muted">Активные студенты</span><output id="active">—</output></div>
+    </section>
+    <div class="periods" aria-label="Период сравнения">
+      <button type="button" data-period="1" aria-pressed="true">День</button>
+      <button type="button" data-period="7" aria-pressed="false">Неделя</button>
+      <button type="button" data-period="30" aria-pressed="false">Месяц</button>
+      <button type="button" data-period="custom" aria-pressed="false">Выбрать даты</button>
+    </div>
+    <div class="dates" id="dates" hidden>
+      <label>С <select id="before"></select></label>
+      <label>По <select id="after"></select></label>
+    </div>
+    <div class="filters">
+      <input type="search" id="search" aria-label="Поиск студента" placeholder="Поиск студента">
+      <select id="group" aria-label="Фильтр по группе"><option value="">Все группы</option></select>
+    </div>
+    <p class="muted date-note" id="range" role="status"></p>
+    <div class="table-wrap">
+      <table aria-label="Результаты студентов">
+        <thead><tr><th scope="col">Студент</th><th scope="col">Баллы</th><th scope="col">Прирост</th><th scope="col">Место</th></tr></thead>
+        <tbody id="students"></tbody>
+      </table>
+    </div>
+    <section class="plot" aria-labelledby="plot-title">
+      <h2 id="plot-title">Динамика баллов студента</h2>
+      <p class="muted" id="selected-name"></p>
+      <p class="chart-empty muted" id="chart-message" hidden></p>
+      <canvas id="chart" role="img" aria-label="График баллов по датам"></canvas>
+      <details class="details" id="details" hidden>
+        <summary>Изменения в записи</summary>
+        <div class="versions" id="versions"></div>
+      </details>
+    </section>
+  </div>
 </main>
 <script src="history.js" defer></script>
+</body>
 </html>
